@@ -86,7 +86,7 @@ namespace TowerDefenseGame.Managers
         {
             gold = 500; // Starting gold
             health = 100; // Starting health
-            currentWave = 0;
+            currentWave = 10;
             score = 0;
             isGameOver = false;
             selectedTowerType = null;
@@ -276,6 +276,17 @@ namespace TowerDefenseGame.Managers
         public void AddGold(int amount)
         {
             gold += amount;
+        }
+
+        // Spend gold (for upgrades)
+        public bool SpendGold(int amount)
+        {
+            if (gold >= amount)
+            {
+                gold -= amount;
+                return true;
+            }
+            return false;
         }
 
         // Reset game
