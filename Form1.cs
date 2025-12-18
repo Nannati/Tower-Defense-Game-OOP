@@ -21,11 +21,22 @@ namespace TowerDefenseGame
         private Button btnMagicTower;
         private Button btnStartWave;
 
+        // Upgrade Panel UI
+        private Panel pnlUpgradeMenu;
+        private Label lblUpgradeTowerName;
+        private Label lblUpgradeCurrentStats;
+        private Label lblUpgradeNextStats;
+        private Label lblUpgradeCost;
+        private Button btnUpgrade;
+        private Button btnCancelUpgrade;
+
+
         // Game components
         private System.Windows.Forms.Timer gameTimer;
         private WaveManager waveManager;
         private Bitmap gameBuffer;
         private Graphics gameGraphics;
+        private Tower selectedTowerForUpgrade;
 
         public Form1()
         {
@@ -52,9 +63,95 @@ namespace TowerDefenseGame
                 gameGraphics = Graphics.FromImage(gameBuffer);
                 gameGraphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             }
+            // Initialize upgrade panel
+            InitializeUpgradePanel();
 
             UpdateUI();
         }
+        // Initialize the upgrade panel UI
+        private void InitializeUpgradePanel()
+        {
+            // Create upgrade panel
+            pnlUpgradeMenu = new Panel();
+            pnlUpgradeMenu.Size = new Size(300, 350);
+            pnlUpgradeMenu.BackColor = Color.FromArgb(240, 240, 240);
+            pnlUpgradeMenu.BorderStyle = BorderStyle.FixedSingle;
+            pnlUpgradeMenu.Visible = false;
+
+            // Position in center of game area (will be set dynamically when shown)
+            if (pbGameArea != null)
+            {
+                pnlUpgradeMenu.Location = new Point(
+                    (pbGameArea.Width - pnlUpgradeMenu.Width) / 2,
+                    (pbGameArea.Height - pnlUpgradeMenu.Height) / 2);
+            }
+
+            // Tower Name Label
+            lblUpgradeTowerName = new Label();
+            lblUpgradeTowerName.Location = new Point(10, 10);
+            lblUpgradeTowerName.Size = new Size(280, 30);
+            lblUpgradeTowerName.Font = new Font("Arial", 14, FontStyle.Bold);
+            lblUpgradeTowerName.TextAlign = ContentAlignment.MiddleCenter;
+            lblUpgradeTowerName.BackColor = Color.DarkSlateGray;
+            lblUpgradeTowerName.ForeColor = Color.White;
+            pnlUpgradeMenu.Controls.Add(lblUpgradeTowerName);
+
+            // Current Stats Label
+            lblUpgradeCurrentStats = new Label();
+            lblUpgradeCurrentStats.Location = new Point(10, 50);
+            lblUpgradeCurrentStats.Size = new Size(280, 80);
+            lblUpgradeCurrentStats.Font = new Font("Arial", 10, FontStyle.Regular);
+            lblUpgradeCurrentStats.BackColor = Color.White;
+            lblUpgradeCurrentStats.BorderStyle = BorderStyle.FixedSingle;
+            pnlUpgradeMenu.Controls.Add(lblUpgradeCurrentStats);
+
+            // Next Level Stats Label
+            lblUpgradeNextStats = new Label();
+            lblUpgradeNextStats.Location = new Point(10, 140);
+            lblUpgradeNextStats.Size = new Size(280, 80);
+            lblUpgradeNextStats.Font = new Font("Arial", 10, FontStyle.Regular);
+            lblUpgradeNextStats.BackColor = Color.LightGreen;
+            lblUpgradeNextStats.BorderStyle = BorderStyle.FixedSingle;
+            pnlUpgradeMenu.Controls.Add(lblUpgradeNextStats);
+
+            // Cost Label
+            lblUpgradeCost = new Label();
+            lblUpgradeCost.Location = new Point(10, 230);
+            lblUpgradeCost.Size = new Size(280, 50);
+            lblUpgradeCost.Font = new Font("Arial", 11, FontStyle.Bold);
+            lblUpgradeCost.TextAlign = ContentAlignment.MiddleCenter;
+            pnlUpgradeMenu.Controls.Add(lblUpgradeCost);
+
+            // Upgrade Button
+            btnUpgrade = new Button();
+            btnUpgrade.Location = new Point(10, 290);
+            btnUpgrade.Size = new Size(130, 45);
+            btnUpgrade.Text = "UPGRADE";
+            btnUpgrade.Font = new Font("Arial", 11, FontStyle.Bold);
+            btnUpgrade.BackColor = Color.Gold;
+            btnUpgrade.FlatStyle = FlatStyle.Flat;
+            btnUpgrade.Click += btnUpgrade_Click;
+            pnlUpgradeMenu.Controls.Add(btnUpgrade);
+
+            // Cancel Button
+            btnCancelUpgrade = new Button();
+            btnCancelUpgrade.Location = new Point(160, 290);
+            btnCancelUpgrade.Size = new Size(130, 45);
+            btnCancelUpgrade.Text = "CANCEL";
+            btnCancelUpgrade.Font = new Font("Arial", 11, FontStyle.Bold);
+            btnCancelUpgrade.BackColor = Color.LightGray;
+            btnCancelUpgrade.FlatStyle = FlatStyle.Flat;
+            btnCancelUpgrade.Click += btnCancelUpgrade_Click;
+            pnlUpgradeMenu.Controls.Add(btnCancelUpgrade);
+
+            // Add panel to the game area (on top)
+            if (pbGameArea != null)
+            {
+                pbGameArea.Controls.Add(pnlUpgradeMenu);
+                pnlUpgradeMenu.BringToFront();
+            }
+        }
+
 
         // Game loop
         private void GameTimer_Tick(object sender, EventArgs e)
@@ -186,15 +283,30 @@ namespace TowerDefenseGame
             }
         }
 
-        // Handle game area click (place tower)
+        // Handle game area click (place tower or open upgrade menu)
         private void pbGameArea_Click(object sender, EventArgs e)
         {
-            if (GameManager.Instance.SelectedTowerType == null) return;
+            
 
             MouseEventArgs me = e as MouseEventArgs;
             if (me == null) return;
 
             Point clickPosition = me.Location;
+
+            // First check if player clicked on an existing tower
+            Tower clickedTower = GetTowerAtPosition(clickPosition);
+            if (clickedTower != null)
+            {
+                // Show upgrade panel and pause game
+                ShowUpgradePanel(clickedTower);
+                GameManager.Instance.SelectedTowerType = null;
+                ResetTowerButtonColors();
+                return;
+            }
+
+            // If not clicking on a tower, check if placing a new tower
+            if (GameManager.Instance.SelectedTowerType == null) return;
+
 
             // Create new tower instance
             Tower newTower = CreateTowerInstance(GameManager.Instance.SelectedTowerType);
@@ -229,6 +341,147 @@ namespace TowerDefenseGame
                 return new MagicTower();
 
             return null;
+        }
+        // Get tower at clicked position
+        private Tower GetTowerAtPosition(Point position)
+        {
+            foreach (var tower in GameManager.Instance.GetTowers())
+            {
+                // Check if click is within tower bounds (30x30 square)
+                if (Math.Abs(tower.Position.X - position.X) <= 15 &&
+                    Math.Abs(tower.Position.Y - position.Y) <= 15)
+                {
+                    return tower;
+                }
+            }
+            return null;
+        }
+
+        // Show upgrade panel for clicked tower (PAUSES GAME)
+        private void ShowUpgradePanel(Tower tower)
+        {
+            if (tower == null || pnlUpgradeMenu == null) return;
+
+            // Store the selected tower
+            selectedTowerForUpgrade = tower;
+
+            // PAUSE the game timer
+            PauseGame();
+
+            // Update panel with tower information
+            lblUpgradeTowerName.Text = tower.TowerName;
+
+            // Current Stats
+            lblUpgradeCurrentStats.Text =
+                $"📊 CURRENT STATS:\n\n" +
+                $"  Level: {tower.GetLevel()}\n" +
+                $"  Damage: {tower.Damage}\n" +
+                $"  Range: {tower.Range}\n" +
+                $"  Attack Speed: {tower.AttackSpeed:F2}s";
+
+            // Next Level Stats
+            if (tower.CanUpgrade())
+            {
+                int nextLevel = tower.GetLevel() + 1;
+                int nextDamage = (int)(tower.Damage * 1.25);
+                int nextRange = (int)(tower.Range * 1.15);
+                double nextSpeed = Math.Max(0.1, tower.AttackSpeed * 0.95);
+
+                lblUpgradeNextStats.Text =
+                    $"⬆️ NEXT LEVEL ({nextLevel}):\n\n" +
+                    $"  Damage: {tower.Damage} → {nextDamage}\n" +
+                    $"  Range: {tower.Range} → {nextRange}\n" +
+                    $"  Attack Speed: {tower.AttackSpeed:F2}s → {nextSpeed:F2}s";
+
+                int upgradeCost = tower.GetUpgradeCost();
+                bool canAfford = GameManager.Instance.Gold >= upgradeCost;
+
+                lblUpgradeCost.Text =
+                    $"💰 Cost: ${upgradeCost}\n" +
+                    $"Your Gold: ${GameManager.Instance.Gold}";
+                lblUpgradeCost.ForeColor = canAfford ? Color.Green : Color.Red;
+
+                btnUpgrade.Enabled = canAfford;
+                btnUpgrade.Text = canAfford ? "UPGRADE" : "NOT ENOUGH GOLD";
+            }
+            else
+            {
+                lblUpgradeNextStats.Text =
+                    $"⚠️ MAX LEVEL REACHED!\n\n" +
+                    $"  This tower cannot be\n" +
+                    $"  upgraded further.";
+                lblUpgradeNextStats.BackColor = Color.LightCoral;
+
+                lblUpgradeCost.Text = "Already at maximum level!";
+                lblUpgradeCost.ForeColor = Color.Gray;
+
+                btnUpgrade.Enabled = false;
+                btnUpgrade.Text = "MAX LEVEL";
+            }
+
+            // Show the panel
+            pnlUpgradeMenu.Visible = true;
+            pnlUpgradeMenu.BringToFront();
+        }
+
+        // Upgrade button click handler
+        private void btnUpgrade_Click(object sender, EventArgs e)
+        {
+            if (selectedTowerForUpgrade == null) return;
+
+            int upgradeCost = selectedTowerForUpgrade.GetUpgradeCost();
+
+            // Double check player has enough gold
+            if (GameManager.Instance.Gold >= upgradeCost && selectedTowerForUpgrade.CanUpgrade())
+            {
+                // Perform upgrade
+                if (selectedTowerForUpgrade.Upgrade())
+                {
+                    GameManager.Instance.SpendGold(upgradeCost);
+                }
+            }
+
+            // Close panel and resume game
+            CloseUpgradePanel();
+        }
+
+        // Cancel button click handler
+        private void btnCancelUpgrade_Click(object sender, EventArgs e)
+        {
+            // Close panel and resume game
+            CloseUpgradePanel();
+        }
+
+        // Close upgrade panel and RESUME game
+        private void CloseUpgradePanel()
+        {
+            if (pnlUpgradeMenu != null)
+            {
+                pnlUpgradeMenu.Visible = false;
+            }
+
+            selectedTowerForUpgrade = null;
+
+            // RESUME the game timer
+            ResumeGame();
+        }
+
+        // Pause the game timer
+        private void PauseGame()
+        {
+            if (gameTimer != null)
+            {
+                gameTimer.Stop();
+            }
+        }
+
+        // Resume the game timer
+        private void ResumeGame()
+        {
+            if (gameTimer != null)
+            {
+                gameTimer.Start();
+            }
         }
 
         // Arrow Tower button click
