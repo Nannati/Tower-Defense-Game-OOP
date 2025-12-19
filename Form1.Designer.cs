@@ -62,13 +62,14 @@ namespace TowerDefenseGame
             // 
             lblScore.AutoSize = true;
             lblScore.Font = new Font("Arial", 14F, FontStyle.Bold);
-            lblScore.ForeColor = Color.White;
+            lblScore.ForeColor = Color.Yellow;
             lblScore.Location = new Point(1430, 42);
             lblScore.Margin = new Padding(5, 0, 5, 0);
             lblScore.Name = "lblScore";
             lblScore.Size = new Size(157, 33);
             lblScore.TabIndex = 3;
             lblScore.Text = "⭐ Score: 0";
+            lblScore.Click += lblScore_Click;
             // 
             // lblWave
             // 
@@ -87,7 +88,7 @@ namespace TowerDefenseGame
             // 
             lblHealth.AutoSize = true;
             lblHealth.Font = new Font("Arial", 14F, FontStyle.Bold);
-            lblHealth.ForeColor = Color.Red;
+            lblHealth.ForeColor = Color.LimeGreen;
             lblHealth.Location = new Point(541, 42);
             lblHealth.Margin = new Padding(5, 0, 5, 0);
             lblHealth.Name = "lblHealth";
@@ -100,7 +101,7 @@ namespace TowerDefenseGame
             // 
             lblGold.AutoSize = true;
             lblGold.Font = new Font("Arial", 14F, FontStyle.Bold);
-            lblGold.ForeColor = Color.Gold;
+            lblGold.ForeColor = Color.Orange;
             lblGold.Location = new Point(124, 42);
             lblGold.Margin = new Padding(5, 0, 5, 0);
             lblGold.Name = "lblGold";

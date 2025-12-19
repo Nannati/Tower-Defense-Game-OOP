@@ -86,7 +86,7 @@ namespace TowerDefenseGame.Managers
         {
             gold = 500; // Starting gold
             health = 100; // Starting health
-            currentWave = 10;
+            currentWave = 25;
             score = 0;
             isGameOver = false;
             selectedTowerType = null;
@@ -223,6 +223,16 @@ namespace TowerDefenseGame.Managers
         public List<Tower> GetTowers()
         {
             return towers;
+        }
+        // Remove a tower (for selling)
+        public bool RemoveTower(Tower tower)
+        {
+            if (tower != null && towers.Contains(tower))
+            {
+                towers.Remove(tower);
+                return true;
+            }
+            return false;
         }
 
         // Update game state
