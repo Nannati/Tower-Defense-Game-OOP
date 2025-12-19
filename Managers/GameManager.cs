@@ -14,6 +14,7 @@ namespace TowerDefenseGame.Managers
         private static GameManager instance;
         private List<Tower> towers;
         private List<Enemy> enemies;
+        private List<FloatingText> floatingTexts;
         private List<Point> pathWaypoints;
         private int gold;
         private int health;
@@ -77,6 +78,7 @@ namespace TowerDefenseGame.Managers
         {
             towers = new List<Tower>();
             enemies = new List<Enemy>();
+            floatingTexts = new List<FloatingText>();
             pathWaypoints = new List<Point>();
             InitializeGame();
         }
@@ -84,9 +86,9 @@ namespace TowerDefenseGame.Managers
         // Initialize game state
         public void InitializeGame()
         {
-            gold = 500; // Starting gold
+            gold = 200; // Starting gold
             health = 100; // Starting health
-            currentWave = 25;
+            currentWave = 0;
             score = 0;
             isGameOver = false;
             selectedTowerType = null;
@@ -224,6 +226,20 @@ namespace TowerDefenseGame.Managers
         {
             return towers;
         }
+        // Get all floating texts
+        public List<FloatingText> GetFloatingTexts()
+        {
+            return floatingTexts;
+        }
+
+        // Add floating text manually (for special events)
+        public void AddFloatingText(FloatingText floatingText)
+        {
+            if (floatingText != null)
+            {
+                floatingTexts.Add(floatingText);
+            }
+        }
         // Remove a tower (for selling)
         public bool RemoveTower(Tower tower)
         {
@@ -261,6 +277,10 @@ namespace TowerDefenseGame.Managers
                 // Remove dead enemies and give rewards
                 else if (!enemy.IsAlive)
                 {
+                    // Create floating text for gold reward
+                    Point textPosition = new Point(enemy.Position.X, enemy.Position.Y - 20);
+                    floatingTexts.Add(FloatingText.CreateGoldText(enemy.GoldReward, textPosition));
+
                     gold += enemy.GoldReward;
                     score += enemy.GoldReward * 2;
                     enemies.RemoveAt(i);
@@ -271,6 +291,17 @@ namespace TowerDefenseGame.Managers
             foreach (var tower in towers)
             {
                 tower.Attack();
+            }
+            // Update floating texts
+            for (int i = floatingTexts.Count - 1; i >= 0; i--)
+            {
+                floatingTexts[i].Update();
+
+                // Remove finished floating texts
+                if (floatingTexts[i].IsFinished)
+                {
+                    floatingTexts.RemoveAt(i);
+                }
             }
         }
 
@@ -310,7 +341,7 @@ namespace TowerDefenseGame.Managers
         {
             if (pathWaypoints.Count < 2) return;
 
-            using (Pen pathPen = new Pen(Color.SandyBrown, 40))
+            using (Pen pathPen = new Pen(Color.FromArgb(139, 119, 101), 40)) // Dark tan
             {
                 pathPen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
                 pathPen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
@@ -322,8 +353,8 @@ namespace TowerDefenseGame.Managers
                 }
             }
 
-            // Draw path border
-            using (Pen borderPen = new Pen(Color.SaddleBrown, 44))
+            // Draw path border (darker)
+            using (Pen borderPen = new Pen(Color.FromArgb(101, 67, 33), 44)) // Dark brown
             {
                 borderPen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
                 borderPen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
@@ -336,7 +367,7 @@ namespace TowerDefenseGame.Managers
             }
 
             // Draw the path again on top
-            using (Pen pathPen = new Pen(Color.SandyBrown, 40))
+            using (Pen pathPen = new Pen(Color.FromArgb(139, 119, 101), 40)) // Dark tan
             {
                 pathPen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
                 pathPen.EndCap = System.Drawing.Drawing2D.LineCap.Round;

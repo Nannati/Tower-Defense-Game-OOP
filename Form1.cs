@@ -1,6 +1,7 @@
 #nullable disable
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using TowerDefenseGame.Managers;
 using TowerDefenseGame.Models;
@@ -9,6 +10,20 @@ namespace TowerDefenseGame
 {
     public partial class Form1 : Form
     {
+        // Windows API for ProgressBar color control
+        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = false)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+        // ProgressBar messages
+        private const uint WM_USER = 0x0400;
+        private const uint PBM_SETSTATE = WM_USER + 16;
+        private const uint PBM_GETSTATE = WM_USER + 17;
+
+        // ProgressBar states (colors)
+        private const int PBST_NORMAL = 0x0001;  // Green
+        private const int PBST_ERROR = 0x0002;   // Red
+        private const int PBST_PAUSED = 0x0003;  // Yellow
+
         // UI Controls (You will create these in the Designer)
         private Panel pnlTop;
         private Panel pnlBottom;
@@ -21,6 +36,15 @@ namespace TowerDefenseGame
         private Button btnCannonTower;
         private Button btnMagicTower;
         private Button btnStartWave;
+
+        // Health Bar Components (Professional HUD-style)
+        private ProgressBar healthProgressBar;
+        private Label lblHealthIcon;
+        private Label lblHealthText;
+        private Panel pnlHealthContainer;
+        private System.Windows.Forms.Timer healthAnimationTimer;
+        private int targetHealth;
+        private int displayHealth;
 
         // Upgrade Panel UI
         private Panel pnlUpgradeMenu;
@@ -79,6 +103,12 @@ namespace TowerDefenseGame
             // Initialize game over panel
             InitializeGameOverPanel();
 
+            // Initialize health bar
+            InitializeHealthBar();
+
+            // Initialize health values
+            targetHealth = 100;
+            displayHealth = 100;
 
             UpdateUI();
         }
@@ -88,7 +118,7 @@ namespace TowerDefenseGame
             // Create upgrade panel
             pnlUpgradeMenu = new Panel();
             pnlUpgradeMenu.Size = new Size(300, 400);
-            pnlUpgradeMenu.BackColor = Color.FromArgb(240, 240, 240);
+            pnlUpgradeMenu.BackColor = Color.FromArgb(35, 35, 35);
             pnlUpgradeMenu.BorderStyle = BorderStyle.FixedSingle;
             pnlUpgradeMenu.Visible = false;
 
@@ -106,8 +136,8 @@ namespace TowerDefenseGame
             lblUpgradeTowerName.Size = new Size(280, 30);
             lblUpgradeTowerName.Font = new Font("Arial", 14, FontStyle.Bold);
             lblUpgradeTowerName.TextAlign = ContentAlignment.MiddleCenter;
-            lblUpgradeTowerName.BackColor = Color.DarkSlateGray;
-            lblUpgradeTowerName.ForeColor = Color.White;
+            lblUpgradeTowerName.BackColor = Color.FromArgb(0, 212, 255); // Cyan accent
+            lblUpgradeTowerName.ForeColor = Color.Black;
             pnlUpgradeMenu.Controls.Add(lblUpgradeTowerName);
 
             // Current Stats Label
@@ -115,7 +145,8 @@ namespace TowerDefenseGame
             lblUpgradeCurrentStats.Location = new Point(10, 50);
             lblUpgradeCurrentStats.Size = new Size(280, 80);
             lblUpgradeCurrentStats.Font = new Font("Arial", 10, FontStyle.Regular);
-            lblUpgradeCurrentStats.BackColor = Color.White;
+            lblUpgradeCurrentStats.BackColor = Color.FromArgb(45, 45, 45); // Dark gray
+            lblUpgradeCurrentStats.ForeColor = Color.FromArgb(220, 220, 220);
             lblUpgradeCurrentStats.BorderStyle = BorderStyle.FixedSingle;
             pnlUpgradeMenu.Controls.Add(lblUpgradeCurrentStats);
 
@@ -124,7 +155,8 @@ namespace TowerDefenseGame
             lblUpgradeNextStats.Location = new Point(10, 140);
             lblUpgradeNextStats.Size = new Size(280, 80);
             lblUpgradeNextStats.Font = new Font("Arial", 10, FontStyle.Regular);
-            lblUpgradeNextStats.BackColor = Color.LightGreen;
+            lblUpgradeNextStats.BackColor = Color.FromArgb(0, 100, 50); // Dark green
+            lblUpgradeNextStats.ForeColor = Color.FromArgb(0, 255, 136);
             lblUpgradeNextStats.BorderStyle = BorderStyle.FixedSingle;
             pnlUpgradeMenu.Controls.Add(lblUpgradeNextStats);
 
@@ -132,8 +164,8 @@ namespace TowerDefenseGame
             lblUpgradeCost = new Label();
             lblUpgradeCost.Location = new Point(10, 230);
             lblUpgradeCost.Size = new Size(280, 50);
-            lblUpgradeCost.Font = new Font("Arial", 11, FontStyle.Bold);
-            lblUpgradeCost.TextAlign = ContentAlignment.MiddleCenter;
+            lblUpgradeCost.ForeColor = Color.FromArgb(220, 220, 220); // Light gray text
+            lblUpgradeCost.BackColor = Color.Transparent;
             pnlUpgradeMenu.Controls.Add(lblUpgradeCost);
 
             // Upgrade Button
@@ -142,8 +174,10 @@ namespace TowerDefenseGame
             btnUpgrade.Size = new Size(130, 40);
             btnUpgrade.Text = "UPGRADE";
             btnUpgrade.Font = new Font("Arial", 10, FontStyle.Bold);
-            btnUpgrade.BackColor = Color.Gold;
+            btnUpgrade.BackColor = Color.FromArgb(0, 180, 100); // Bright green
+            btnUpgrade.ForeColor = Color.White;
             btnUpgrade.FlatStyle = FlatStyle.Flat;
+            btnUpgrade.FlatAppearance.BorderSize = 0;
             btnUpgrade.Click += btnUpgrade_Click;
             pnlUpgradeMenu.Controls.Add(btnUpgrade);
 
@@ -153,8 +187,10 @@ namespace TowerDefenseGame
             btnSellTower.Size = new Size(130, 40);
             btnSellTower.Text = "SELL";
             btnSellTower.Font = new Font("Arial", 10, FontStyle.Bold);
-            btnSellTower.BackColor = Color.Orange;
+            btnSellTower.BackColor = Color.FromArgb(180, 100, 0); // Dark orange
+            btnSellTower.ForeColor = Color.White;
             btnSellTower.FlatStyle = FlatStyle.Flat;
+            btnSellTower.FlatAppearance.BorderSize = 0;
             btnSellTower.Click += btnSellTower_Click;
             pnlUpgradeMenu.Controls.Add(btnSellTower);
 
@@ -164,8 +200,10 @@ namespace TowerDefenseGame
             btnCancelUpgrade.Size = new Size(280, 40);
             btnCancelUpgrade.Text = "CANCEL";
             btnCancelUpgrade.Font = new Font("Arial", 11, FontStyle.Bold);
-            btnCancelUpgrade.BackColor = Color.LightGray;
+            btnCancelUpgrade.BackColor = Color.FromArgb(60, 60, 60); // Dark gray
+            btnCancelUpgrade.ForeColor = Color.FromArgb(200, 200, 200); // Light gray text
             btnCancelUpgrade.FlatStyle = FlatStyle.Flat;
+            btnCancelUpgrade.FlatAppearance.BorderSize = 0;
             btnCancelUpgrade.Click += btnCancelUpgrade_Click;
             pnlUpgradeMenu.Controls.Add(btnCancelUpgrade);
 
@@ -187,7 +225,7 @@ namespace TowerDefenseGame
             // Create game over panel
             pnlGameOver = new Panel();
             pnlGameOver.Size = new Size(panelWidth, panelHeight);
-            pnlGameOver.BackColor = Color.FromArgb(240, 30, 30, 30); // Dark semi-transparent
+            pnlGameOver.BackColor = Color.FromArgb(250, 20, 20, 20); // Almost black, semi-transparent
             pnlGameOver.BorderStyle = BorderStyle.FixedSingle;
             pnlGameOver.Visible = false;
 
@@ -298,6 +336,196 @@ namespace TowerDefenseGame
             }
         }
 
+
+        /// <summary>
+        /// Initialize the professional health bar HUD
+        /// Creates a ProgressBar with color-changing capability and smooth animations
+        /// </summary>
+        private void InitializeHealthBar()
+        {
+            // Health Bar Container Panel (dark background for HUD effect)
+            pnlHealthContainer = new Panel();
+            pnlHealthContainer.Size = new Size(260, 35);
+            pnlHealthContainer.BackColor = Color.FromArgb(29, 29, 29); // Dark HUD background
+            pnlHealthContainer.BorderStyle = BorderStyle.FixedSingle;
+
+            // Position next to Gold (not overlapping)
+            // Positioned at X=270 to leave space for gold display
+            pnlHealthContainer.Location = new Point(305, 20);
+
+            // Health Icon Label (❤️)
+            lblHealthIcon = new Label();
+            lblHealthIcon.Text = "❤️";
+            lblHealthIcon.Font = new Font("Segoe UI Emoji", 14, FontStyle.Regular);
+            lblHealthIcon.Size = new Size(30, 30);
+            lblHealthIcon.Location = new Point(5, 3);
+            lblHealthIcon.BackColor = Color.Transparent;
+            pnlHealthContainer.Controls.Add(lblHealthIcon);
+
+            // ProgressBar for Health (modern continuous style)
+            healthProgressBar = new ProgressBar();
+            healthProgressBar.Location = new Point(40, 8);
+            healthProgressBar.Size = new Size(150, 20);
+            healthProgressBar.Minimum = 0;
+            healthProgressBar.Maximum = 100;
+            healthProgressBar.Value = 100;
+            healthProgressBar.Style = ProgressBarStyle.Continuous;
+            pnlHealthContainer.Controls.Add(healthProgressBar);
+
+            // Set initial color to green
+            SetProgressBarColor(healthProgressBar, PBST_NORMAL);
+
+            // Health Text Label (shows "100/100 ")
+            lblHealthText = new Label();
+            lblHealthText.Text = "100/100";
+            lblHealthText.Font = new Font("Arial", 10, FontStyle.Bold);
+            lblHealthText.Size = new Size(63, 22);
+            lblHealthText.Location = new Point(195, 8);
+            lblHealthText.ForeColor = Color.White;
+            lblHealthText.BackColor = Color.Transparent;
+            lblHealthText.TextAlign = ContentAlignment.MiddleCenter;
+            pnlHealthContainer.Controls.Add(lblHealthText);
+
+            // Add health container to the form
+            if (this.Controls.Contains(pnlTop))
+            {
+                // If you have a top panel, add it there
+                pnlTop.Controls.Add(pnlHealthContainer);
+            }
+            else
+            {
+                // Otherwise add directly to form
+                this.Controls.Add(pnlHealthContainer);
+            }
+            pnlHealthContainer.BringToFront();
+
+            // Setup smooth animation timer
+            healthAnimationTimer = new System.Windows.Forms.Timer();
+            healthAnimationTimer.Interval = 16; // ~60 FPS for smooth animation
+            healthAnimationTimer.Tick += HealthAnimationTimer_Tick;
+        }
+
+        /// <summary>
+        /// Set ProgressBar color using Windows API
+        /// </summary>
+        /// <param name="progressBar">The ProgressBar control</param>
+        /// <param name="state">Color state (PBST_NORMAL=Green, PBST_PAUSED=Yellow, PBST_ERROR=Red)</param>
+        private void SetProgressBarColor(ProgressBar progressBar, int state)
+        {
+            if (progressBar != null && progressBar.IsHandleCreated)
+            {
+                SendMessage(progressBar.Handle, PBM_SETSTATE, new IntPtr(state), IntPtr.Zero);
+            }
+        }
+
+        /// <summary>
+        /// Smooth health animation timer
+        /// Gradually changes displayed health for smooth visual feedback
+        /// </summary>
+        private void HealthAnimationTimer_Tick(object sender, EventArgs e)
+        {
+            if (displayHealth > targetHealth)
+            {
+                // Decrease health smoothly
+                displayHealth = Math.Max(displayHealth - 2, targetHealth);
+                UpdateHealthDisplay();
+
+                if (displayHealth == targetHealth)
+                {
+                    healthAnimationTimer.Stop();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Update the health bar display
+        /// Updates ProgressBar value, color, and text label
+        /// </summary>
+        private void UpdateHealthDisplay()
+        {
+            if (healthProgressBar == null || lblHealthText == null) return;
+
+            // Update ProgressBar value (clamped to 0-100)
+            int healthValue = Math.Max(0, Math.Min(100, displayHealth));
+            healthProgressBar.Value = healthValue;
+
+            // Update text label
+            lblHealthText.Text = $"{healthValue}/100";
+
+            // Update color based on health percentage
+            float healthPercent = healthValue / 100f;
+
+            if (healthPercent > 0.5f)
+            {
+                // Green (Normal) - Healthy
+                SetProgressBarColor(healthProgressBar, PBST_NORMAL);
+                lblHealthText.ForeColor = Color.LimeGreen;
+            }
+            else if (healthPercent > 0.25f)
+            {
+                // Yellow (Paused) - Warning
+                SetProgressBarColor(healthProgressBar, PBST_PAUSED);
+                lblHealthText.ForeColor = Color.Yellow;
+            }
+            else
+            {
+                // Red (Error) - Critical
+                SetProgressBarColor(healthProgressBar, PBST_ERROR);
+                lblHealthText.ForeColor = Color.Red;
+            }
+        }
+
+        /// <summary>
+        /// Apply damage to the player
+        /// Reduces health, triggers animation, and updates display
+        /// OOP: Encapsulates damage logic with validation
+        /// </summary>
+        /// <param name="amount">Amount of damage to apply (must be positive)</param>
+        public void TakeDamage(int amount)
+        {
+            if (amount < 0) return; // Validation: ignore negative damage
+
+            // Calculate new target health (never below 0)
+            targetHealth = Math.Max(0, targetHealth - amount);
+
+            // Start smooth animation
+            if (!healthAnimationTimer.Enabled)
+            {
+                healthAnimationTimer.Start();
+            }
+
+            // Optional: Flash effect when taking damage
+            FlashHealthBarRed();
+        }
+
+        /// <summary>
+        /// Flash the health bar red briefly when damage is taken
+        /// Provides immediate visual feedback
+        /// </summary>
+        private void FlashHealthBarRed()
+        {
+            if (pnlHealthContainer == null) return;
+
+            // Store original color
+            Color originalColor = pnlHealthContainer.BackColor;
+
+            // Flash red
+            pnlHealthContainer.BackColor = Color.FromArgb(100, 0, 0);
+
+            // Create a one-time timer to restore original color
+            System.Windows.Forms.Timer flashTimer = new System.Windows.Forms.Timer();
+            flashTimer.Interval = 100; // Flash for 100ms
+            flashTimer.Tick += (s, e) =>
+            {
+                pnlHealthContainer.BackColor = originalColor;
+                flashTimer.Stop();
+                flashTimer.Dispose();
+            };
+            flashTimer.Start();
+        }
+
+
+
         // Game loop
         private void GameTimer_Tick(object sender, EventArgs e)
         {
@@ -322,17 +550,50 @@ namespace TowerDefenseGame
         // Update UI labels
         private void UpdateUI()
         {
+            // Update Gold with emoji (Gold color)
             if (lblGold != null)
-                lblGold.Text = $"Gold: {GameManager.Instance.Gold}";
+            {
+                lblGold.ForeColor = Color.FromArgb(255, 215, 0); // Gold
+                lblGold.BackColor = Color.Transparent;
+                lblGold.Text = $"💰 Gold: {GameManager.Instance.Gold}";
+            }
+            // Update Health ProgressBar (Professional HUD-style)
+            int currentHealth = GameManager.Instance.Health;
 
-            if (lblHealth != null)
-                lblHealth.Text = $"Health: {GameManager.Instance.Health}";
+            // Sync with GameManager health
+            if (targetHealth != currentHealth)
+            {
+                // Health changed, apply damage/healing
+                if (currentHealth < targetHealth)
+                {
+                    // Taking damage
+                    int damage = targetHealth - currentHealth;
+                    TakeDamage(damage);
+                }
+                else
+                {
+                    // Healing (instant)
+                    targetHealth = currentHealth;
+                    displayHealth = currentHealth;
+                    UpdateHealthDisplay();
+                }
+            }
 
+            // Update Wave with emoji (Cyan accent color)
             if (lblWave != null)
-                lblWave.Text = $"Wave: {GameManager.Instance.CurrentWave}";
+            {
+                lblWave.ForeColor = Color.FromArgb(0, 212, 255); // Cyan accent
+                lblWave.BackColor = Color.Transparent;
+                lblWave.Text = $"🌊 Wave: {GameManager.Instance.CurrentWave}";
+            }
 
+            // Update Score with emoji (Bright yellow color)
             if (lblScore != null)
-                lblScore.Text = $"Score: {GameManager.Instance.Score}";
+            {
+                lblScore.ForeColor = Color.FromArgb(255, 255, 100); // Bright yellow
+                lblScore.BackColor = Color.Transparent;
+                lblScore.Text = $"⭐ Score: {GameManager.Instance.Score}";
+            }
 
             if (btnStartWave != null)
             {
@@ -368,8 +629,8 @@ namespace TowerDefenseGame
         {
             if (gameGraphics == null || pbGameArea == null) return;
 
-            // Clear screen
-            gameGraphics.Clear(Color.ForestGreen);
+            // Clear screen with dark forest green background
+            gameGraphics.Clear(Color.FromArgb(26, 40, 26));
 
             // Draw path
             GameManager.Instance.DrawPath(gameGraphics);
@@ -384,6 +645,12 @@ namespace TowerDefenseGame
             foreach (var enemy in GameManager.Instance.GetEnemies())
             {
                 enemy.Draw(gameGraphics);
+            }
+
+            // Draw floating texts (gold rewards, damage numbers, etc.)
+            foreach (var floatingText in GameManager.Instance.GetFloatingTexts())
+            {
+                floatingText.Draw(gameGraphics);
             }
 
             // Draw selected tower preview
@@ -431,7 +698,7 @@ namespace TowerDefenseGame
         // Handle game area click (place tower or open upgrade menu)
         private void pbGameArea_Click(object sender, EventArgs e)
         {
-
+            
 
             MouseEventArgs me = e as MouseEventArgs;
             if (me == null) return;
@@ -613,6 +880,14 @@ namespace TowerDefenseGame
 
             if (result == DialogResult.Yes)
             {
+                // Create floating text for sell value
+
+                Point textPosition = new Point(
+                    selectedTowerForUpgrade.Position.X,
+                    selectedTowerForUpgrade.Position.Y - 30);
+                GameManager.Instance.AddFloatingText(
+                    FloatingText.CreateGoldText(sellValue, textPosition));
+
                 // Remove tower from game
                 GameManager.Instance.RemoveTower(selectedTowerForUpgrade);
 

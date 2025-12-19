@@ -107,7 +107,7 @@ namespace TowerDefenseGame
             lblGold.Name = "lblGold";
             lblGold.Size = new Size(186, 33);
             lblGold.TabIndex = 0;
-            lblGold.Text = "\U0001fa99 Gold: 500";
+            lblGold.Text = "\U0001fa99 Gold: 200";
             lblGold.Click += lblGold_Click;
             // 
             // pnlBottom
