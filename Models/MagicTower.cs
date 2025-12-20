@@ -66,7 +66,7 @@ namespace TowerDefenseGame.Models
         public override void Draw(Graphics g)
         {
             // Draw range indicator (purple circle)
-            using (Pen rangePen = new Pen(Color.FromArgb(50, Color.Purple), 1))
+            using (Pen rangePen = new Pen(Color.FromArgb(75, Color.Black), 1))
             {
                 g.DrawEllipse(rangePen,
                     Position.X - Range,

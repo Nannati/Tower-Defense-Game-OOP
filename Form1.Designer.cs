@@ -29,6 +29,7 @@ namespace TowerDefenseGame
         private void InitializeComponent()
         {
             pnlTop = new Panel();
+            btnPause = new Button();
             lblScore = new Label();
             lblWave = new Label();
             lblHealth = new Label();
@@ -47,6 +48,7 @@ namespace TowerDefenseGame
             // pnlTop
             // 
             pnlTop.BackColor = Color.FromArgb(64, 64, 64);
+            pnlTop.Controls.Add(btnPause);
             pnlTop.Controls.Add(lblScore);
             pnlTop.Controls.Add(lblWave);
             pnlTop.Controls.Add(lblHealth);
@@ -58,15 +60,28 @@ namespace TowerDefenseGame
             pnlTop.Size = new Size(1667, 124);
             pnlTop.TabIndex = 0;
             // 
+            // btnPause
+            // 
+            btnPause.BackColor = Color.SaddleBrown;
+            btnPause.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
+            btnPause.ForeColor = Color.White;
+            btnPause.Location = new Point(1519, 41);
+            btnPause.Name = "btnPause";
+            btnPause.Size = new Size(118, 45);
+            btnPause.TabIndex = 4;
+            btnPause.Text = "|| Pause";
+            btnPause.UseVisualStyleBackColor = false;
+            btnPause.Click += btnPause_Click;
+            // 
             // lblScore
             // 
             lblScore.AutoSize = true;
-            lblScore.Font = new Font("Arial", 14F, FontStyle.Bold);
+            lblScore.Font = new Font("Segoe UI Emoji", 14F, FontStyle.Bold);
             lblScore.ForeColor = Color.Yellow;
-            lblScore.Location = new Point(1430, 42);
+            lblScore.Location = new Point(1241, 37);
             lblScore.Margin = new Padding(5, 0, 5, 0);
             lblScore.Name = "lblScore";
-            lblScore.Size = new Size(157, 33);
+            lblScore.Size = new Size(171, 37);
             lblScore.TabIndex = 3;
             lblScore.Text = "⭐ Score: 0";
             lblScore.Click += lblScore_Click;
@@ -74,12 +89,12 @@ namespace TowerDefenseGame
             // lblWave
             // 
             lblWave.AutoSize = true;
-            lblWave.Font = new Font("Arial", 14F, FontStyle.Bold);
+            lblWave.Font = new Font("Segoe UI Emoji", 14F, FontStyle.Bold);
             lblWave.ForeColor = Color.White;
-            lblWave.Location = new Point(1017, 42);
+            lblWave.Location = new Point(961, 37);
             lblWave.Margin = new Padding(5, 0, 5, 0);
             lblWave.Name = "lblWave";
-            lblWave.Size = new Size(163, 33);
+            lblWave.Size = new Size(169, 37);
             lblWave.TabIndex = 2;
             lblWave.Text = "🌊 Wave: 1";
             lblWave.Click += lblWave_Click;
@@ -89,7 +104,7 @@ namespace TowerDefenseGame
             lblHealth.AutoSize = true;
             lblHealth.Font = new Font("Arial", 14F, FontStyle.Bold);
             lblHealth.ForeColor = Color.LimeGreen;
-            lblHealth.Location = new Point(541, 42);
+            lblHealth.Location = new Point(433, 41);
             lblHealth.Margin = new Padding(5, 0, 5, 0);
             lblHealth.Name = "lblHealth";
             lblHealth.Size = new Size(208, 33);
@@ -100,12 +115,12 @@ namespace TowerDefenseGame
             // lblGold
             // 
             lblGold.AutoSize = true;
-            lblGold.Font = new Font("Arial", 14F, FontStyle.Bold);
+            lblGold.Font = new Font("Segoe UI Emoji", 14F, FontStyle.Bold);
             lblGold.ForeColor = Color.Orange;
-            lblGold.Location = new Point(124, 42);
+            lblGold.Location = new Point(76, 45);
             lblGold.Margin = new Padding(5, 0, 5, 0);
             lblGold.Name = "lblGold";
-            lblGold.Size = new Size(186, 33);
+            lblGold.Size = new Size(191, 37);
             lblGold.TabIndex = 0;
             lblGold.Text = "\U0001fa99 Gold: 200";
             lblGold.Click += lblGold_Click;
@@ -118,20 +133,20 @@ namespace TowerDefenseGame
             pnlBottom.Controls.Add(btnCannonTower);
             pnlBottom.Controls.Add(btnArrowTower);
             pnlBottom.Dock = DockStyle.Bottom;
-            pnlBottom.Location = new Point(0, 1039);
+            pnlBottom.Location = new Point(0, 1063);
             pnlBottom.Margin = new Padding(5, 6, 5, 6);
             pnlBottom.Name = "pnlBottom";
-            pnlBottom.Size = new Size(1667, 192);
+            pnlBottom.Size = new Size(1667, 168);
             pnlBottom.TabIndex = 1;
             // 
             // btnStartWave
             // 
             btnStartWave.BackColor = Color.LimeGreen;
             btnStartWave.Font = new Font("Arial", 12F, FontStyle.Bold);
-            btnStartWave.Location = new Point(1300, 29);
+            btnStartWave.Location = new Point(1304, 31);
             btnStartWave.Margin = new Padding(5, 6, 5, 6);
             btnStartWave.Name = "btnStartWave";
-            btnStartWave.Size = new Size(300, 135);
+            btnStartWave.Size = new Size(300, 111);
             btnStartWave.TabIndex = 3;
             btnStartWave.Text = "Start Next Wave";
             btnStartWave.UseVisualStyleBackColor = false;
@@ -140,12 +155,12 @@ namespace TowerDefenseGame
             // btnMagicTower
             // 
             btnMagicTower.BackColor = Color.Purple;
-            btnMagicTower.Font = new Font("Arial", 10F, FontStyle.Bold);
+            btnMagicTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
             btnMagicTower.ForeColor = Color.White;
-            btnMagicTower.Location = new Point(633, 29);
+            btnMagicTower.Location = new Point(637, 31);
             btnMagicTower.Margin = new Padding(5, 6, 5, 6);
             btnMagicTower.Name = "btnMagicTower";
-            btnMagicTower.Size = new Size(250, 135);
+            btnMagicTower.Size = new Size(250, 111);
             btnMagicTower.TabIndex = 2;
             btnMagicTower.Text = "Magic Tower\r\n💫\r\n200 Gold";
             btnMagicTower.UseVisualStyleBackColor = false;
@@ -154,12 +169,12 @@ namespace TowerDefenseGame
             // btnCannonTower
             // 
             btnCannonTower.BackColor = Color.Red;
-            btnCannonTower.Font = new Font("Arial", 10F, FontStyle.Bold);
+            btnCannonTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
             btnCannonTower.ForeColor = Color.White;
-            btnCannonTower.Location = new Point(350, 29);
+            btnCannonTower.Location = new Point(354, 31);
             btnCannonTower.Margin = new Padding(5, 6, 5, 6);
             btnCannonTower.Name = "btnCannonTower";
-            btnCannonTower.Size = new Size(250, 135);
+            btnCannonTower.Size = new Size(250, 111);
             btnCannonTower.TabIndex = 1;
             btnCannonTower.Text = "Cannon Tower\r\n💣\r\n250 Gold";
             btnCannonTower.UseVisualStyleBackColor = false;
@@ -168,12 +183,12 @@ namespace TowerDefenseGame
             // btnArrowTower
             // 
             btnArrowTower.BackColor = Color.Green;
-            btnArrowTower.Font = new Font("Arial", 10F, FontStyle.Bold);
+            btnArrowTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
             btnArrowTower.ForeColor = Color.White;
-            btnArrowTower.Location = new Point(67, 29);
+            btnArrowTower.Location = new Point(71, 31);
             btnArrowTower.Margin = new Padding(5, 6, 5, 6);
             btnArrowTower.Name = "btnArrowTower";
-            btnArrowTower.Size = new Size(250, 135);
+            btnArrowTower.Size = new Size(250, 111);
             btnArrowTower.TabIndex = 0;
             btnArrowTower.Text = "Arrow Tower\r\n🏹\r\n100 Gold";
             btnArrowTower.UseVisualStyleBackColor = false;
@@ -186,7 +201,7 @@ namespace TowerDefenseGame
             pbGameArea.Location = new Point(0, 124);
             pbGameArea.Margin = new Padding(5, 6, 5, 6);
             pbGameArea.Name = "pbGameArea";
-            pbGameArea.Size = new Size(1667, 915);
+            pbGameArea.Size = new Size(1667, 939);
             pbGameArea.TabIndex = 2;
             pbGameArea.TabStop = false;
             pbGameArea.Click += pbGameArea_Click;

@@ -36,6 +36,7 @@ namespace TowerDefenseGame
         private Button btnCannonTower;
         private Button btnMagicTower;
         private Button btnStartWave;
+        private Button btnPause;
 
         // Health Bar Components (Professional HUD-style)
         private ProgressBar healthProgressBar;
@@ -71,6 +72,7 @@ namespace TowerDefenseGame
         private Bitmap gameBuffer;
         private Graphics gameGraphics;
         private Tower selectedTowerForUpgrade;
+        private bool isPaused;
 
         public Form1()
         {
@@ -109,6 +111,9 @@ namespace TowerDefenseGame
             // Initialize health values
             targetHealth = 100;
             displayHealth = 100;
+
+            // Initialize pause state
+            isPaused = false;
 
             UpdateUI();
         }
@@ -235,13 +240,13 @@ namespace TowerDefenseGame
                 pnlGameOver.Location = new Point(
                    (pbGameArea.Width - panelWidth) / 2,
                     (pbGameArea.Height - panelHeight) / 8);
-            
+
             }
 
             // Calculate centered X positions
             int labelWidth = panelWidth - 40; // 20px margin on each side
             int labelX = 20; // Left margin
-           
+
 
 
             // Game Over Title Label
@@ -289,7 +294,7 @@ namespace TowerDefenseGame
             lblHighScore = new Label();
             lblHighScore.Location = new Point(labelX, 190);
             lblHighScore.Size = new Size(labelWidth, 65);
-            lblHighScore.Font = new Font("Arial", 14, FontStyle.Regular);   
+            lblHighScore.Font = new Font("Arial", 14, FontStyle.Regular);
             lblHighScore.TextAlign = ContentAlignment.MiddleCenter;
             lblHighScore.ForeColor = Color.Silver;
             lblHighScore.BackColor = Color.Transparent;
@@ -698,7 +703,7 @@ namespace TowerDefenseGame
         // Handle game area click (place tower or open upgrade menu)
         private void pbGameArea_Click(object sender, EventArgs e)
         {
-            
+
 
             MouseEventArgs me = e as MouseEventArgs;
             if (me == null) return;
@@ -777,8 +782,11 @@ namespace TowerDefenseGame
             // Store the selected tower
             selectedTowerForUpgrade = tower;
 
-            // PAUSE the game timer
-            PauseGame();
+            // PAUSE the game timer (without updating pause button)
+            if (gameTimer != null && !isPaused)
+            {
+                gameTimer.Stop();
+            }
 
             // Update panel with tower information
             lblUpgradeTowerName.Text = tower.TowerName;
@@ -934,29 +942,72 @@ namespace TowerDefenseGame
             }
 
             selectedTowerForUpgrade = null;
-
-            // RESUME the game timer
-            ResumeGame();
+            // RESUME the game timer (only if not manually paused)
+            if (gameTimer != null && !isPaused)
+            {
+                gameTimer.Start();
+            }
         }
 
         // Pause the game timer
         private void PauseGame()
         {
-            if (gameTimer != null)
+            if (gameTimer != null && !isPaused)
             {
                 gameTimer.Stop();
+                isPaused = true;
+                UpdatePauseButton();
             }
         }
 
         // Resume the game timer
         private void ResumeGame()
         {
-            if (gameTimer != null)
+            if (gameTimer != null && isPaused)
             {
                 gameTimer.Start();
+                isPaused = false;
+                UpdatePauseButton();
             }
         }
 
+        // Toggle pause/resume
+        private void TogglePause()
+        {
+            if (isPaused)
+            {
+                ResumeGame();
+            }
+            else
+            {
+                PauseGame();
+            }
+        }
+
+        // Update pause button text and color
+        private void UpdatePauseButton()
+        {
+            if (btnPause != null)
+            {
+                if (isPaused)
+                {
+                    btnPause.Text = "▶️ RESUME";
+                    btnPause.BackColor = Color.FromArgb(0, 180, 0); // Green
+                }
+                else
+                {
+                    btnPause.Text = " || ";
+                    btnPause.BackColor = Color.FromArgb(255, 140, 0); // Orange
+                }
+            }
+        }
+
+        // Pause button click handler
+        private void btnPause_Click(object sender, EventArgs e)
+        {
+            TogglePause();
+
+        }
         // Arrow Tower button click
         private void btnArrowTower_Click(object sender, EventArgs e)
         {
@@ -1008,6 +1059,7 @@ namespace TowerDefenseGame
                 btnMagicTower.BackColor = Color.Purple;
         }
 
+
         // Show game over screen with custom panel
         private void ShowGameOverScreen(bool isVictory)
 
@@ -1057,6 +1109,7 @@ namespace TowerDefenseGame
             pnlGameOver.BringToFront();
         }
 
+
         // Try Again button click handler
         private void btnTryAgain_Click(object sender, EventArgs e)
         {
@@ -1077,17 +1130,29 @@ namespace TowerDefenseGame
 
             waveManager.ResetWave();
 
+            // Reset health bar to full
+            targetHealth = 100;
+            displayHealth = 100;
+            UpdateHealthDisplay();
+
+            // Reset pause state
+            isPaused = false;
+            UpdatePauseButton();
+
             gameTimer.Start();
+
         }
 
         // Form closing
         protected override void OnFormClosing(FormClosingEventArgs e)
+
         {
             if (gameTimer != null)
                 gameTimer.Stop();
 
             if (gameGraphics != null)
                 gameGraphics.Dispose();
+
 
             if (gameBuffer != null)
                 gameBuffer.Dispose();
@@ -1114,6 +1179,7 @@ namespace TowerDefenseGame
         {
 
         }
+
     }
 }
 
