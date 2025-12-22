@@ -208,9 +208,10 @@ namespace TowerDefenseGame
             // pbGameArea
             // 
             pbGameArea.BackColor = Color.FromArgb(30, 30, 30);
+            pbGameArea.BackgroundImageLayout = ImageLayout.None;
             pbGameArea.Dock = DockStyle.Fill;
             pbGameArea.Location = new Point(0, 124);
-            pbGameArea.Margin = new Padding(5, 6, 5, 6);
+            pbGameArea.Margin = new Padding(6, 7, 6, 7);
             pbGameArea.Name = "pbGameArea";
             pbGameArea.Size = new Size(1726, 939);
             pbGameArea.TabIndex = 2;
@@ -225,9 +226,10 @@ namespace TowerDefenseGame
             Controls.Add(pbGameArea);
             Controls.Add(pnlBottom);
             Controls.Add(pnlTop);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
+            FormBorderStyle = FormBorderStyle.SizableToolWindow;
             Margin = new Padding(5, 6, 5, 6);
             MaximizeBox = false;
+            MinimizeBox = false;
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Tower Defense Game - OOP Project 2025-2026";
