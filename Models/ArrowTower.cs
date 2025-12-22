@@ -78,7 +78,7 @@ namespace TowerDefenseGame.Models
             }
 
             // Draw outer glow effect
-            using (Pen glowPen = new Pen(Color.FromArgb(60, Color.DarkBlue), 4))
+            using (Pen glowPen = new Pen(Color.FromArgb(60, Color.SlateGray), 4))
             {
                 g.DrawEllipse(glowPen,
                     Position.X - Range - 1,
@@ -88,7 +88,7 @@ namespace TowerDefenseGame.Models
             }
 
             // Draw main border
-            using (Pen borderPen = new Pen(Color.FromArgb(200, Color.DarkBlue), 3))
+            using (Pen borderPen = new Pen(Color.FromArgb(200, Color.SlateGray), 3))
             {
                 g.DrawEllipse(borderPen,
                     Position.X - Range,
@@ -105,12 +105,12 @@ namespace TowerDefenseGame.Models
                 new Point(Position.X + 15, Position.Y + 15)
             };
 
-            using (SolidBrush brush = new SolidBrush(Color.DarkBlue))
+            using (SolidBrush brush = new SolidBrush(Color.SlateGray))
             {
                 g.FillPolygon(brush, trianglePoints);
             }
 
-            using (Pen borderPen = new Pen(Color.DarkBlue, 2))
+            using (Pen borderPen = new Pen(Color.SlateGray, 2))
             {
                 g.DrawPolygon(borderPen, trianglePoints);
             }

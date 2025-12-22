@@ -624,13 +624,31 @@ namespace TowerDefenseGame
 
             // Update tower button affordances
             if (btnArrowTower != null)
-                btnArrowTower.Enabled = GameManager.Instance.Gold >= 100;
+            {
+                bool canAfford = GameManager.Instance.Gold >= 100;
+                btnArrowTower.Enabled = canAfford;
+                btnArrowTower.Text = canAfford ? "Arrow Tower\r\n🏹\r\n100 Gold" : "Arrow Tower\r\n🔒\r\n100 Gold";
+                btnArrowTower.FlatStyle = FlatStyle.Flat;
+         
+            }
 
             if (btnCannonTower != null)
-                btnCannonTower.Enabled = GameManager.Instance.Gold >= 250;
+            {
+                bool canAfford = GameManager.Instance.Gold >= 250;
+                btnCannonTower.Enabled = canAfford;
+                btnCannonTower.Text = canAfford ? "Cannon Tower\r\n💣\r\n250 Gold" : "Cannon Tower\r\n🔒\r\n250 Gold";
+                btnCannonTower.FlatStyle = FlatStyle.Flat;
+                
+            }
 
             if (btnMagicTower != null)
-                btnMagicTower.Enabled = GameManager.Instance.Gold >= 200;
+            {
+                bool canAfford = GameManager.Instance.Gold >= 200;
+                btnMagicTower.Enabled = canAfford;;
+                btnMagicTower.Text = canAfford ? "Magic Tower\r\n💫\r\n200 Gold" : "Magic Tower\r\n🔒\r\n200 Gold";
+                btnMagicTower.FlatStyle = FlatStyle.Flat;
+             
+            }
         }
 
         // Render game graphics
@@ -638,8 +656,8 @@ namespace TowerDefenseGame
         {
             if (gameGraphics == null || pbGameArea == null) return;
 
-            // Clear screen with dark forest green background
-            gameGraphics.Clear(Color.FromArgb(26, 40, 26));
+            // Clear screen with dark grey background (matches main menu)
+            gameGraphics.Clear(Color.FromArgb(30, 30, 30));
 
             // Draw path
             GameManager.Instance.DrawPath(gameGraphics);
@@ -1145,20 +1163,20 @@ namespace TowerDefenseGame
         private void HighlightSelectedButton(Button selectedButton)
         {
             ResetTowerButtonColors();
-            selectedButton.BackColor = Color.Blue;
+            selectedButton.BackColor = Color.WhiteSmoke;
         }
 
         // Reset tower button colors
         private void ResetTowerButtonColors()
         {
             if (btnArrowTower != null)
-                btnArrowTower.BackColor = Color.Green;
+                btnArrowTower.BackColor = Color.SlateGray;
 
             if (btnCannonTower != null)
-                btnCannonTower.BackColor = Color.Red;
+                btnCannonTower.BackColor = Color.LightBlue;
 
             if (btnMagicTower != null)
-                btnMagicTower.BackColor = Color.Purple;
+                btnMagicTower.BackColor = Color.DarkViolet;
         }
 
 

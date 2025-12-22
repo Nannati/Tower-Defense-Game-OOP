@@ -28,6 +28,7 @@ namespace TowerDefenseGame
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             pnlTop = new Panel();
             btnGameMenu = new Button();
             lblScore = new Label();
@@ -57,7 +58,7 @@ namespace TowerDefenseGame
             pnlTop.Location = new Point(0, 0);
             pnlTop.Margin = new Padding(5, 6, 5, 6);
             pnlTop.Name = "pnlTop";
-            pnlTop.Size = new Size(1667, 124);
+            pnlTop.Size = new Size(1726, 124);
             pnlTop.TabIndex = 0;
             // 
             // btnGameMenu
@@ -136,7 +137,7 @@ namespace TowerDefenseGame
             pnlBottom.Location = new Point(0, 1063);
             pnlBottom.Margin = new Padding(5, 6, 5, 6);
             pnlBottom.Name = "pnlBottom";
-            pnlBottom.Size = new Size(1667, 168);
+            pnlBottom.Size = new Size(1726, 168);
             pnlBottom.TabIndex = 1;
             // 
             // btnStartWave
@@ -154,54 +155,64 @@ namespace TowerDefenseGame
             // 
             // btnMagicTower
             // 
-            btnMagicTower.BackColor = Color.Purple;
+            btnMagicTower.BackColor = Color.MediumOrchid;
+            btnMagicTower.BackgroundImage = (Image)resources.GetObject("btnMagicTower.BackgroundImage");
+            btnMagicTower.BackgroundImageLayout = ImageLayout.Zoom;
             btnMagicTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
-            btnMagicTower.ForeColor = Color.White;
-            btnMagicTower.Location = new Point(637, 31);
+            btnMagicTower.ForeColor = Color.Black;
+            btnMagicTower.Location = new Point(732, 22);
             btnMagicTower.Margin = new Padding(5, 6, 5, 6);
             btnMagicTower.Name = "btnMagicTower";
-            btnMagicTower.Size = new Size(250, 111);
+            btnMagicTower.Size = new Size(318, 111);
             btnMagicTower.TabIndex = 2;
             btnMagicTower.Text = "Magic Tower\r\n💫\r\n200 Gold";
+            btnMagicTower.TextAlign = ContentAlignment.MiddleLeft;
             btnMagicTower.UseVisualStyleBackColor = false;
             btnMagicTower.Click += btnMagicTower_Click;
             // 
             // btnCannonTower
             // 
-            btnCannonTower.BackColor = Color.DarkRed;
+            btnCannonTower.BackColor = Color.LightBlue;
+            btnCannonTower.BackgroundImage = (Image)resources.GetObject("btnCannonTower.BackgroundImage");
+            btnCannonTower.BackgroundImageLayout = ImageLayout.Zoom;
             btnCannonTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
-            btnCannonTower.ForeColor = Color.White;
-            btnCannonTower.Location = new Point(354, 31);
+            btnCannonTower.ForeColor = Color.Black;
+            btnCannonTower.Location = new Point(371, 22);
             btnCannonTower.Margin = new Padding(5, 6, 5, 6);
             btnCannonTower.Name = "btnCannonTower";
-            btnCannonTower.Size = new Size(250, 111);
+            btnCannonTower.Size = new Size(318, 111);
             btnCannonTower.TabIndex = 1;
             btnCannonTower.Text = "Cannon Tower\r\n💣\r\n250 Gold";
+            btnCannonTower.TextAlign = ContentAlignment.MiddleLeft;
             btnCannonTower.UseVisualStyleBackColor = false;
             btnCannonTower.Click += btnCannonTower_Click;
             // 
             // btnArrowTower
             // 
-            btnArrowTower.BackColor = Color.DarkBlue;
+            btnArrowTower.BackColor = Color.LightSteelBlue;
+            btnArrowTower.BackgroundImage = (Image)resources.GetObject("btnArrowTower.BackgroundImage");
+            btnArrowTower.BackgroundImageLayout = ImageLayout.Zoom;
             btnArrowTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
-            btnArrowTower.ForeColor = Color.White;
-            btnArrowTower.Location = new Point(71, 31);
+            btnArrowTower.ForeColor = Color.Black;
+            btnArrowTower.ImageAlign = ContentAlignment.TopCenter;
+            btnArrowTower.Location = new Point(26, 22);
             btnArrowTower.Margin = new Padding(5, 6, 5, 6);
             btnArrowTower.Name = "btnArrowTower";
-            btnArrowTower.Size = new Size(250, 111);
+            btnArrowTower.Size = new Size(318, 111);
             btnArrowTower.TabIndex = 0;
             btnArrowTower.Text = "Arrow Tower\r\n🏹\r\n100 Gold";
+            btnArrowTower.TextAlign = ContentAlignment.MiddleLeft;
             btnArrowTower.UseVisualStyleBackColor = false;
             btnArrowTower.Click += btnArrowTower_Click;
             // 
             // pbGameArea
             // 
-            pbGameArea.BackColor = Color.ForestGreen;
+            pbGameArea.BackColor = Color.FromArgb(30, 30, 30);
             pbGameArea.Dock = DockStyle.Fill;
             pbGameArea.Location = new Point(0, 124);
             pbGameArea.Margin = new Padding(5, 6, 5, 6);
             pbGameArea.Name = "pbGameArea";
-            pbGameArea.Size = new Size(1667, 939);
+            pbGameArea.Size = new Size(1726, 939);
             pbGameArea.TabIndex = 2;
             pbGameArea.TabStop = false;
             pbGameArea.Click += pbGameArea_Click;
@@ -210,7 +221,7 @@ namespace TowerDefenseGame
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1667, 1231);
+            ClientSize = new Size(1726, 1231);
             Controls.Add(pbGameArea);
             Controls.Add(pnlBottom);
             Controls.Add(pnlTop);

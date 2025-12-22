@@ -86,7 +86,7 @@ namespace TowerDefenseGame.Managers
         // Initialize game state
         public void InitializeGame()
         {
-            gold = 200; // Starting gold
+            gold = 2000; // Starting gold
             health = 100; // Starting health
             currentWave = 0;
             score = 0;
@@ -341,7 +341,7 @@ namespace TowerDefenseGame.Managers
         {
             if (pathWaypoints.Count < 2) return;
 
-            using (Pen pathPen = new Pen(Color.FromArgb(139, 119, 101), 40)) // Dark tan
+            using (Pen pathPen = new Pen(Color.FromArgb(180, 150, 0), 44)) // Gold
             {
                 pathPen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
                 pathPen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
@@ -353,8 +353,8 @@ namespace TowerDefenseGame.Managers
                 }
             }
 
-            // Draw path border (darker)
-            using (Pen borderPen = new Pen(Color.FromArgb(101, 67, 33), 44)) // Dark brown
+            // Draw path border (darker gold)
+            using (Pen borderPen = new Pen(Color.FromArgb(180, 150, 0), 44)) // Darker gold
             {
                 borderPen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
                 borderPen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
