@@ -86,7 +86,7 @@ namespace TowerDefenseGame.Managers
         // Initialize game state
         public void InitializeGame()
         {
-            gold = 2000; // Starting gold
+            gold = 200; // Starting gold
             health = 100; // Starting health
             currentWave = 0;
             score = 0;
