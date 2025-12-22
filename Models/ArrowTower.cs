@@ -18,7 +18,7 @@ namespace TowerDefenseGame.Models
             attackSpeed: 1.0,
             price: 100,
             name: "Arrow",
-            color: Color.Green)
+            color: Color.DarkBlue)
         {
         }
 
@@ -66,10 +66,31 @@ namespace TowerDefenseGame.Models
         // Custom draw for Arrow Tower
         public override void Draw(Graphics g)
         {
-            // Draw range indicator
-            using (Pen rangePen = new Pen(Color.FromArgb(50, Color.Yellow), 1))
+            // Draw range indicator with prominent border
+            // Fill the range area
+            using (SolidBrush fillBrush = new SolidBrush(Color.FromArgb(30, Color.DarkBlue)))
             {
-                g.DrawEllipse(rangePen,
+                g.FillEllipse(fillBrush,
+                    Position.X - Range,
+                    Position.Y - Range,
+                    Range * 2,
+                    Range * 2);
+            }
+
+            // Draw outer glow effect
+            using (Pen glowPen = new Pen(Color.FromArgb(60, Color.DarkBlue), 4))
+            {
+                g.DrawEllipse(glowPen,
+                    Position.X - Range - 1,
+                    Position.Y - Range - 1,
+                    Range * 2 + 2,
+                    Range * 2 + 2);
+            }
+
+            // Draw main border
+            using (Pen borderPen = new Pen(Color.FromArgb(200, Color.DarkBlue), 3))
+            {
+                g.DrawEllipse(borderPen,
                     Position.X - Range,
                     Position.Y - Range,
                     Range * 2,
@@ -84,12 +105,12 @@ namespace TowerDefenseGame.Models
                 new Point(Position.X + 15, Position.Y + 15)
             };
 
-            using (SolidBrush brush = new SolidBrush(Color.Green))
+            using (SolidBrush brush = new SolidBrush(Color.DarkBlue))
             {
                 g.FillPolygon(brush, trianglePoints);
             }
 
-            using (Pen borderPen = new Pen(Color.DarkGreen, 2))
+            using (Pen borderPen = new Pen(Color.DarkBlue, 2))
             {
                 g.DrawPolygon(borderPen, trianglePoints);
             }

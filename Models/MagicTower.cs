@@ -65,10 +65,31 @@ namespace TowerDefenseGame.Models
         // Custom draw for Magic Tower
         public override void Draw(Graphics g)
         {
-            // Draw range indicator (purple circle)
-            using (Pen rangePen = new Pen(Color.FromArgb(75, Color.Black), 1))
+            // Draw range indicator with prominent border
+            // Fill the range area
+            using (SolidBrush fillBrush = new SolidBrush(Color.FromArgb(30, Color.Purple)))
             {
-                g.DrawEllipse(rangePen,
+                g.FillEllipse(fillBrush,
+                    Position.X - Range,
+                    Position.Y - Range,
+                    Range * 2,
+                    Range * 2);
+            }
+
+            // Draw outer glow effect
+            using (Pen glowPen = new Pen(Color.FromArgb(60, Color.Purple), 4))
+            {
+                g.DrawEllipse(glowPen,
+                    Position.X - Range - 1,
+                    Position.Y - Range - 1,
+                    Range * 2 + 2,
+                    Range * 2 + 2);
+            }
+
+            // Draw main border
+            using (Pen borderPen = new Pen(Color.FromArgb(200, Color.Purple), 3))
+            {
+                g.DrawEllipse(borderPen,
                     Position.X - Range,
                     Position.Y - Range,
                     Range * 2,

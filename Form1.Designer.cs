@@ -168,7 +168,7 @@ namespace TowerDefenseGame
             // 
             // btnCannonTower
             // 
-            btnCannonTower.BackColor = Color.Red;
+            btnCannonTower.BackColor = Color.DarkRed;
             btnCannonTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
             btnCannonTower.ForeColor = Color.White;
             btnCannonTower.Location = new Point(354, 31);
@@ -182,7 +182,7 @@ namespace TowerDefenseGame
             // 
             // btnArrowTower
             // 
-            btnArrowTower.BackColor = Color.Green;
+            btnArrowTower.BackColor = Color.DarkBlue;
             btnArrowTower.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
             btnArrowTower.ForeColor = Color.White;
             btnArrowTower.Location = new Point(71, 31);

@@ -140,10 +140,32 @@ namespace TowerDefenseGame.Models
        //Draw the tower using Paint event logic
         public virtual void Draw(Graphics g)
         {
-            // Draw range indicator (semi-transparent circle)
-            using (Pen rangePen = new Pen(Color.FromArgb(50, towerColor), 1))
+            // Draw range indicator with prominent border
+            // Fill the range area with semi-transparent color
+            using (SolidBrush fillBrush = new SolidBrush(Color.FromArgb(30, towerColor)))
             {
-                g.DrawEllipse(rangePen,
+                g.FillEllipse(fillBrush,
+                    position.X - range,
+                    position.Y - range,
+                    range * 2,
+                    range * 2);
+            }
+
+            // Draw outer glow effect for depth
+            using (Pen glowPen = new Pen(Color.FromArgb(60, Color.Red), 4))
+            {
+                g.DrawEllipse(glowPen,
+                    position.X - range - 1,
+                    position.Y - range - 1,
+                    range * 2 + 2,
+                    range * 2 + 2);
+            }
+
+            // Draw main border (bright and visible like in the image)
+            using (Pen borderPen = new Pen(Color.FromArgb(200, Color.LimeGreen), 3))
+
+            {
+                g.DrawEllipse(borderPen, 
                     position.X - range,
                     position.Y - range,
                     range * 2,
