@@ -36,7 +36,8 @@ namespace TowerDefenseGame
         private Button btnCannonTower;
         private Button btnMagicTower;
         private Button btnStartWave;
-        private Button btnPause;
+        private Button btnGameMenu;
+        private ContextMenuStrip gameMenuStrip;
 
         // Health Bar Components (Professional HUD-style)
         private ProgressBar healthProgressBar;
@@ -101,6 +102,9 @@ namespace TowerDefenseGame
             }
             // Initialize upgrade panel
             InitializeUpgradePanel();
+
+            // Initialize game menu dropdown
+            InitializeGameMenu();
 
             // Initialize game over panel
             InitializeGameOverPanel();
@@ -984,29 +988,127 @@ namespace TowerDefenseGame
             }
         }
 
-        // Update pause button text and color
-        private void UpdatePauseButton()
+        // Initialize game menu dropdown
+        private void InitializeGameMenu()
         {
-            if (btnPause != null)
+            // Create context menu strip
+            gameMenuStrip = new ContextMenuStrip();
+            gameMenuStrip.BackColor = Color.FromArgb(45, 45, 48);
+            gameMenuStrip.ForeColor = Color.White;
+            gameMenuStrip.Font = new Font("Arial", 10F, FontStyle.Bold);
+
+            // Resume/Pause menu item
+            ToolStripMenuItem resumeMenuItem = new ToolStripMenuItem();
+            resumeMenuItem.Name = "menuResume";
+            resumeMenuItem.Text = "▶️ Resume";
+            resumeMenuItem.Click += MenuResume_Click;
+            gameMenuStrip.Items.Add(resumeMenuItem);
+
+            // Separator
+            gameMenuStrip.Items.Add(new ToolStripSeparator());
+
+            // Restart menu item
+            ToolStripMenuItem restartMenuItem = new ToolStripMenuItem();
+            restartMenuItem.Text = "🔄 Restart Game";
+            restartMenuItem.Click += MenuRestart_Click;
+            gameMenuStrip.Items.Add(restartMenuItem);
+
+            // Separator
+            gameMenuStrip.Items.Add(new ToolStripSeparator());
+
+            // Quit menu item
+            ToolStripMenuItem quitMenuItem = new ToolStripMenuItem();
+            quitMenuItem.Text = "❌ Quit to Menu";
+            quitMenuItem.Click += MenuQuit_Click;
+            gameMenuStrip.Items.Add(quitMenuItem);
+        }
+
+        // Update menu button text based on pause state
+        private void UpdateGameMenuButton()
+        {
+            if (btnGameMenu != null)
             {
                 if (isPaused)
                 {
-                    btnPause.Text = "▶️ RESUME";
-                    btnPause.BackColor = Color.FromArgb(0, 180, 0); // Green
+                    btnGameMenu.BackColor = Color.FromArgb(0, 180, 0); // Green when paused
                 }
                 else
                 {
-                    btnPause.Text = " || ";
-                    btnPause.BackColor = Color.FromArgb(255, 140, 0); // Orange
+                    btnGameMenu.BackColor = Color.FromArgb(80, 80, 80); // Gray when playing
+                }
+            }
+
+            // Update the resume menu item text
+            if (gameMenuStrip != null)
+            {
+                var resumeItem = gameMenuStrip.Items["menuResume"] as ToolStripMenuItem;
+                if (resumeItem != null)
+                {
+                    if (isPaused)
+                    {
+                        resumeItem.Text = "▶️ Resume";
+                    }
+                    else
+                    {
+                        resumeItem.Text = "⏸️ Pause";
+                    }
                 }
             }
         }
 
-        // Pause button click handler
-        private void btnPause_Click(object sender, EventArgs e)
+        // Update pause button text and color (kept for compatibility)
+        private void UpdatePauseButton()
+        {
+            UpdateGameMenuButton();
+        }
+
+        // Game menu button click - show dropdown
+        private void btnGameMenu_Click(object sender, EventArgs e)
+        {
+            // Update menu items before showing
+            UpdateGameMenuButton();
+
+            // Show the context menu below the button
+            Point menuLocation = btnGameMenu.PointToScreen(new Point(0, btnGameMenu.Height));
+            gameMenuStrip.Show(menuLocation);
+        }
+
+        // Menu item: Resume/Pause
+        private void MenuResume_Click(object sender, EventArgs e)
         {
             TogglePause();
 
+        }
+        // Menu item: Restart
+        private void MenuRestart_Click(object sender, EventArgs e)
+        {
+            // Confirm restart
+            DialogResult result = MessageBox.Show(
+                "Are you sure you want to restart the game? All progress will be lost.",
+                "Restart Game",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                RestartGame();
+            }
+        }
+
+        // Menu item: Quit
+        private void MenuQuit_Click(object sender, EventArgs e)
+        {
+            // Confirm quit
+            DialogResult result = MessageBox.Show(
+                "Are you sure you want to quit to the main menu?",
+                "Quit Game",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                this.Close();
+            }
         }
         // Arrow Tower button click
         private void btnArrowTower_Click(object sender, EventArgs e)

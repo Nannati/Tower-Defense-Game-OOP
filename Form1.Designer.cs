@@ -29,7 +29,7 @@ namespace TowerDefenseGame
         private void InitializeComponent()
         {
             pnlTop = new Panel();
-            btnPause = new Button();
+            btnGameMenu = new Button();
             lblScore = new Label();
             lblWave = new Label();
             lblHealth = new Label();
@@ -48,7 +48,7 @@ namespace TowerDefenseGame
             // pnlTop
             // 
             pnlTop.BackColor = Color.FromArgb(64, 64, 64);
-            pnlTop.Controls.Add(btnPause);
+            pnlTop.Controls.Add(btnGameMenu);
             pnlTop.Controls.Add(lblScore);
             pnlTop.Controls.Add(lblWave);
             pnlTop.Controls.Add(lblHealth);
@@ -60,18 +60,18 @@ namespace TowerDefenseGame
             pnlTop.Size = new Size(1667, 124);
             pnlTop.TabIndex = 0;
             // 
-            // btnPause
+            // btnGameMenu
             // 
-            btnPause.BackColor = Color.SaddleBrown;
-            btnPause.Font = new Font("Segoe UI Emoji", 10F, FontStyle.Bold);
-            btnPause.ForeColor = Color.White;
-            btnPause.Location = new Point(1519, 41);
-            btnPause.Name = "btnPause";
-            btnPause.Size = new Size(118, 45);
-            btnPause.TabIndex = 4;
-            btnPause.Text = "|| Pause";
-            btnPause.UseVisualStyleBackColor = false;
-            btnPause.Click += btnPause_Click;
+            btnGameMenu.BackColor = Color.FromArgb(80, 80, 80);
+            btnGameMenu.Font = new Font("Arial", 10F, FontStyle.Bold);
+            btnGameMenu.ForeColor = Color.White;
+            btnGameMenu.Location = new Point(1515, 42);
+            btnGameMenu.Name = "btnGameMenu";
+            btnGameMenu.Size = new Size(120, 36);
+            btnGameMenu.TabIndex = 4;
+            btnGameMenu.Text = "☰ MENU ▼";
+            btnGameMenu.UseVisualStyleBackColor = false;
+            btnGameMenu.Click += btnGameMenu_Click;
             // 
             // lblScore
             // 
