@@ -2,6 +2,8 @@
 
 A tower defense game built with C# Windows Forms demonstrating Object-Oriented Programming principles.
 
+> 🎓 **School project** for the Object-Oriented Programming course.
+
 ## 🎮 Game Features
 
 - **3 Tower Types**: Arrow (single target), Cannon (area damage), Magic (multi-target)
